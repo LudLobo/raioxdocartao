@@ -101,7 +101,7 @@
     ['Transporte', /UBER|99 ?APP|99 ?TAXI|99POP|\bTAXI|CABIFY|INDRIVE|METRO|BILHETE UNICO|ONIBUS|BLABLACAR/],
     ['Lazer e eventos', /INGRESSO|TICKET|SYMPLA|EVENTIM|CINEMA|CINEMARK|KINOPLEX|CINEPOLIS|TEATRO|SHOW|PARQUE|MUSEU|BOLICHE|KART|BALADA|CLUBE/],
     ['Restaurantes e bares', /RESTAUR|\bBAR\b|BARES|PIZZ|BURGER|HAMBURG|LANCH|CHURRASC|SUSHI|TEMAKI|JAPONES|TRATTORIA|CANTINA|BISTRO|GASTRONOM|STEAK|OUTBACK|MADERO|COCO BAMBU|SPOLETO|SUBWAY|MC ?DONALDS|MCDONALD|BURGER KING|BK |KFC|HABIB|GIRAFFAS|CERVEJARIA|BOTEC|PUB\b|COZINHA|COMIDA|SABOR/],
-    ['Moda e acessórios', /RENNER|RIACHUELO|\bC&A|CEA |ZARA|HERING|SHEIN|NETSHOES|CENTAURO|DECATHLON|NIKE|ADIDAS|PUMA|CROCS|AREZZO|SCHUTZ|LEVI|CALCAD|SAPAT|MODA|BOUTIQUE|RELOJ|RELOG|JOALH|OTICA|PANDORA|VIVARA|LINGERIE|JEANS|OUTLET/],
+    ['Moda e acessórios', /ROUPA|VESTUARIO|CONFEC|RENNER|RIACHUELO|\bC&A|CEA |ZARA|HERING|SHEIN|NETSHOES|CENTAURO|DECATHLON|NIKE|ADIDAS|PUMA|CROCS|AREZZO|SCHUTZ|LEVI|CALCAD|SAPAT|MODA|BOUTIQUE|RELOJ|RELOG|JOALH|OTICA|PANDORA|VIVARA|LINGERIE|JEANS|OUTLET/],
     ['Compras online', /AMAZON|MERCADO ?LIVRE|MERCADOLIVRE|MERCADO ?PAGO|ALI ?EXPRESS|SHOPEE|TEMU|MAGALU|MAGAZINE LUIZA|AMERICANAS|CASAS BAHIA|PONTO ?FRIO|KABUM|SUBMARINO|SHOPTIME|MP\*|PG \*|PAYPAL/],
     ['Casa e utilidades', /LEROY|TELHA ?NORTE|C&C|TOK ?STOK|ETNA|CAMICADO|MOBLY|MADEIRA|FERRAGEM|FERRAGISTA|MATERIAIS|CONSTRU|ELETRO|LAVANDERIA|PAPELARIA|FLORICULTURA|PRESENTES|UTILIDADES|DECOR|MOVEIS|COLCHAO|VIVO|CLARO|\bTIM\b|NET SERV|ENERGIA|SANEAMENTO|CONDOMINIO/],
   ];
@@ -406,6 +406,23 @@
       // sem "total de compras" impresso: usa o total da fatura só se a conta fechar com ele
       const c = l.filter((x) => x[4] === 'c').reduce((a, x) => a + x[2], 0), e = l.filter((x) => x[4] === 'e').reduce((a, x) => a + x[2], 0);
       if (Math.abs(c - resumo.total_fatura) < 1 || Math.abs(c - e - resumo.total_fatura) < 1) tc = resumo.total_fatura;
+      // total = saldo anterior − pagamentos + compras − créditos
+      else if (resumo.saldo_anterior != null) {
+        const pg = resumo.pagamentos != null ? resumo.pagamentos : l.filter((x) => x[4] === 'p').reduce((a, x) => a + x[2], 0);
+        const liq = resumo.total_fatura - resumo.saldo_anterior + pg;
+        if (Math.abs(c - e - liq) < 1) tc = r2(liq + e);
+      }
+    }
+    if (tc == null) {
+      // subtotais por cartão ("Total do cartão titular", "Total cartão adicional"): se somarem as compras, servem de conferência
+      const subt = [];
+      for (const p of pages) for (const ln of linhas(p.items)) {
+        const m = ln.s.match(/total (do |de )?(cart[aã]o|lan[cç]amentos|compras)[^\d]*?(\d{1,3}(?:\.\d{3})*,\d{2})\s*$/i);
+        if (m && !/pr[oó]xim|futur|anterior/i.test(ln.s)) subt.push(num(m[3]));
+      }
+      const c = l.filter((x) => x[4] === 'c').reduce((a, x) => a + x[2], 0), e = l.filter((x) => x[4] === 'e').reduce((a, x) => a + x[2], 0);
+      const st = subt.reduce((a, x) => a + x, 0);
+      if (subt.length && (Math.abs(st - c) < 1 || Math.abs(st - (c - e)) < 1)) tc = r2(st);
     }
     return {banco, final, vencimento: venc, total_compras: tc, resumo, lancamentos: l, generico: true};
   }
