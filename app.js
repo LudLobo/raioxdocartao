@@ -168,6 +168,12 @@ async function anthropicJson(texto, chave) {
   try { return JSON.parse(t.slice(a, b + 1)); } catch (e) { throw {code: 'invalid_json'}; }
 }
 
+// PDF com senha: pergunta na hora; a senha só abre o arquivo aqui e não é guardada
+Leitor.pedirSenha = async (nome, errou) => {
+  const v = window.prompt((errou ? 'Senha incorreta. ' : '') + `A fatura "${nome}" está protegida por senha.\n\nDigite a senha do arquivo (muitos bancos usam os primeiros números do CPF). Ela só serve para abrir o PDF aqui no seu navegador e não fica guardada.`);
+  return v ? v.trim() : null;
+};
+
 // ---------- upload flow ----------
 async function processFiles(files) {
   const pdfs = [...files].filter((f) => /pdf$/i.test(f.type) || /\.(pdf|csv|ofx|qfx|txt)$/i.test(f.name));
@@ -232,7 +238,8 @@ async function processFiles(files) {
       else if (code === 'rate_limited') { st.textContent = 'pausado'; erro('Chegou ao limite de leituras por agora. Espere um pouco e envie as faturas que faltaram.'); parou = true; }
       else if (code === 'vazio') st.textContent = 'não achei lançamentos (é um PDF com texto?)';
       else if (code === 'sem_lanc') st.textContent = 'não achei lançamentos neste arquivo';
-      else if (code === 'banco') { st.textContent = 'banco ainda não lido em PDF'; erro('Por enquanto o Raio lê sozinho só PDFs do Bradesco e do BTG. Para outro banco, baixe a fatura em CSV ou OFX no app do banco, ou abra "Seu banco não é Bradesco nem BTG?" e use a sua chave da Anthropic.'); }
+      else if (code === 'senha') st.textContent = 'PDF com senha: não abri sem a senha';
+      else if (code === 'banco') { st.textContent = 'não reconheci os lançamentos'; erro('O Raio não conseguiu achar os lançamentos deste PDF. Tente baixar a fatura em CSV ou OFX no app do banco, ou veja "Não conseguiu ler sua fatura?" logo acima.'); }
       else if (code === 'chave') { st.textContent = 'chave recusada'; erro('A Anthropic recusou a chave. Confira se ela foi copiada inteira e se a sua conta tem crédito.'); parou = true; }
       else if (code === 'invalid_json') st.textContent = 'a leitura falhou, tente enviar de novo';
       else if (code === 'quota_exceeded') { st.textContent = 'espaço cheio'; erro('Seu espaço de dados neste app está cheio. Apague faturas antigas para enviar novas.'); parou = true; }

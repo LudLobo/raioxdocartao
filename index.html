@@ -291,13 +291,14 @@ h1{font-size:clamp(40px,6.4vw,76px)} h2{font-size:clamp(30px,4vw,48px)}
       <span class="drop-t"><span class="t-idle">Arraste suas faturas para cá</span><span class="t-touch">Envie suas faturas</span><span class="t-over">Solte para o Raio ler</span></span>
       <span class="drop-s">Pode mandar várias de uma vez, de bancos diferentes.</span>
       <span class="btn pri" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg>Escolher faturas</span>
-      <span class="drop-chips"><span><b>PDF</b> do Bradesco e do BTG</span><span><b>CSV</b> ou <b>OFX</b> de qualquer banco</span><span>Até <b>12 meses</b> mostra as assinaturas anuais</span></span>
+      <span class="drop-chips"><span><b>PDF</b>, <b>CSV</b> ou <b>OFX</b> de qualquer banco</span><span>PDF com senha também</span><span>Até <b>12 meses</b> mostra as assinaturas anuais</span></span>
     </label>
     <p class="priv">Sua fatura é lida aqui mesmo, no seu navegador, e não é enviada para nenhum servidor. Nem quem criou o Raio vê seus dados. A análise fica guardada só neste navegador, e você pode apagar tudo quando quiser.</p>
     <details class="outro">
-      <summary>Seu banco não é Bradesco nem BTG?</summary>
-      <p>No app do seu banco, baixe a fatura em <b>CSV</b> ou <b>OFX</b> (às vezes aparece como "exportar" ou "Excel") e envie aqui. Funciona com qualquer banco.</p>
-      <p>Se só tiver o PDF, o Raio pode usar a <b>sua</b> chave da Anthropic (o Claude) para ler. Cada leitura é cobrada na sua conta Anthropic, e o texto da fatura vai direto do seu navegador para a Anthropic, sem passar por nenhum outro lugar.</p>
+      <summary>Não conseguiu ler sua fatura?</summary>
+      <p>O Raio lê a fatura em PDF de qualquer banco, procurando cada linha com data, descrição e valor. Se a fatura for uma foto ou um PDF escaneado (só imagem, sem texto), ele não consegue ler.</p>
+      <p>Nesse caso, baixe a fatura em <b>CSV</b> ou <b>OFX</b> no app do banco (às vezes aparece como "exportar" ou "Excel") e envie aqui.</p>
+      <p>Se a leitura vier incompleta, o Raio pode usar a <b>sua</b> chave da Anthropic (o Claude) para ler o PDF. Cada leitura é cobrada na sua conta Anthropic, e o texto da fatura vai direto do seu navegador para a Anthropic.</p>
       <label class="k-lab" for="chave">Sua chave da Anthropic (opcional)</label>
       <input id="chave" type="password" autocomplete="off" spellcheck="false" placeholder="sk-ant-...">
       <label class="k-chk"><input type="checkbox" id="chave-lembrar"> Lembrar neste navegador</label>
@@ -439,7 +440,7 @@ h1{font-size:clamp(40px,6.4vw,76px)} h2{font-size:clamp(30px,4vw,48px)}
 
 <footer class="band"><div class="wrap">
   <ul style="padding-left:18px;margin:0">
-    <li>O Raio lê a fatura no seu navegador. Faturas do Bradesco e do BTG em PDF, e CSV ou OFX de qualquer banco, não saem do seu computador. Só se você colocar a sua chave da Anthropic, o texto de um PDF de outro banco vai direto para a Anthropic para ser lido.</li>
+    <li>O Raio lê a fatura no seu navegador: PDF, CSV ou OFX de qualquer banco, sem enviar o arquivo para lugar nenhum. Só se você colocar a sua chave da Anthropic, o texto de um PDF que ele não conseguiu ler sozinho vai direto para a Anthropic.</li>
     <li>Fica salvo só o que aparece aqui (lançamentos, metas e revisões), e só neste navegador. Você pode apagar tudo a qualquer momento. O Raio nunca pede senha do banco nem número completo do cartão.</li>
     <li>Os números são um diagnóstico, não orientação financeira. Confira sempre com a fatura original.</li>
   </ul>
